@@ -5,7 +5,7 @@
 #   - every `runner-slice <command>` the documents use exists;
 #   - the configuration reference lists exactly the keys the code accepts,
 #     in each file, in both directions;
-#   - the retired unhyphenated spelling appears only in decision 0003;
+#   - the retired spellings appear only in the naming history and unit marker;
 #   - the example inventory validates.
 set -uo pipefail
 
@@ -92,9 +92,12 @@ for path in sorted(p for p in root.rglob("*") if p.is_file() and ".git" not in p
         text = path.read_text()
     except UnicodeDecodeError:
         continue
-    if re.search(r"(?<![A-Za-z])" + "runner" + "slice", text):
+    # The exact on-disk ownership marker and its golden test are historical.
+    if path.relative_to(root).as_posix() in {"fabric/fabric-lib.sh", "tests/fabric-render-drill.sh"}:
+        text = text.replace("# Managed by " + "Runner" + "Slice. Changes here are replaced on the next apply.", "")
+    if re.search(r"(?<![A-Za-z])" + "runner" + "slice", text, re.I):
         stale.append(str(path.relative_to(root)))
-result(not stale, "the retired spelling appears only in decision 0003" + (f": {stale}" if stale else ""))
+result(not stale, "retired spellings appear only in decision 0003 and the unit marker" + (f": {stale}" if stale else ""))
 
 # Example inventory.
 r = subprocess.run(["bash", str(root / "bin/runner-slice"), "--config", str(root / "examples/basic"), "validate"],

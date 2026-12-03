@@ -88,7 +88,7 @@ runner-slice validate
 
 The first runner is walked through in [operations.md](operations.md).
 
-## Upgrade RunnerSlice
+## Upgrade Runner Slice
 
 1. Unpack the new version beside the old one.
 2. Run `runner-slice plan` with the new version's command, and read what it
@@ -99,7 +99,7 @@ The first runner is walked through in [operations.md](operations.md).
 
 To roll back, move the symlink back and apply again.
 
-## Remove RunnerSlice
+## Remove Runner Slice
 
 1. Retire every runner, deregistering each from GitHub ([operations.md](operations.md)).
 2. Remove `/usr/local/bin/runner-slice` and `/opt/runner-slice-<version>`.
@@ -109,5 +109,5 @@ To roll back, move the symlink back and apply again.
    refuses an empty inventory and will not remove it for you.
 4. Run `systemctl daemon-reload`.
 
-Packages installed for `apt-dependency` stay installed. RunnerSlice never
+Packages installed for `apt-dependency` stay installed. Runner Slice never
 removes packages, because other software may need them.

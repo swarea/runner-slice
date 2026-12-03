@@ -50,7 +50,7 @@ Every `apply` line is one of:
    It stops at registration and prints the command for it. The service is not
    started yet.
 
-4. **Register, as a person.** The token lives for an hour, and RunnerSlice
+4. **Register, as a person.** The token lives for an hour, and Runner Slice
    never handles it:
 
    ```sh
@@ -139,8 +139,8 @@ each step a person takes.
 3. **Deregister.** It stops with exit code 10 until a person has deregistered
    the runner (the command is printed). If GitHub is unreachable, delete the
    runner on GitHub and remove the registration files by hand.
-4. **Remove.** It checks everything first: the unit is RunnerSlice's, the
-   runtime root carries this profile's marker, the account has RunnerSlice's
+4. **Remove.** It checks everything first: the unit is Runner Slice's, the
+   runtime root carries this profile's marker, the account has Runner Slice's
    shape, and no process runs as the account. Any uid counts: real,
    effective, saved or filesystem. If `/proc` cannot be read, it removes
    nothing. Then it removes, in this order:
@@ -158,7 +158,7 @@ each step a person takes.
      still removed.
 
    Either way the run exits 1, names what is left, and running `retire` again
-   continues from there. Only things RunnerSlice created are removed.
+   continues from there. Only things Runner Slice created are removed.
 
    Between a partial failure and its retry, the files left behind are owned
    by a uid and gid that no longer exist. The next system account created on
@@ -173,8 +173,8 @@ mask for the retired root.
 | Symptom | What it means | What to do |
 |---|---|---|
 | `apply` stopped part-way (power loss, `Ctrl-C`, failed download) | Every step checks the host before it acts. | Run `apply` again. An unpack interrupted part-way is detected, by a missing seed marker, and redone. A registered runner is never re-unpacked. |
-| `FAIL ... exists and was not written by RunnerSlice` | A unit of that name belongs to something else. | Rename the profile, or remove the other unit yourself. RunnerSlice will not take it over. |
-| `FAIL account ... is not a RunnerSlice system account` | A person's account has the runner's name. | Change `user-prefix` or the profile id. RunnerSlice never adopts or removes it. |
+| `FAIL ... exists and was not written by Runner Slice` | A unit of that name belongs to something else. | Rename the profile, or remove the other unit yourself. Runner Slice will not take it over. |
+| `FAIL account ... is not a Runner Slice system account` | A person's account has the runner's name. | Change `user-prefix` or the profile id. Runner Slice never adopts or removes it. |
 | `TODO ... has a new unit, but a job is running` | A unit change is waiting for a job. | Run `apply` again after the job. |
 | `FAIL cannot tell whether ... is running a job` | The runner's cgroup or processes could not be read. | Find out why, for example a stopped service or an unreadable `/proc`. Nothing was restarted. |
 | `FAIL the registration does not match the profile` | The runner was registered with another repository, name or work folder. | Deregister it, then register again with the command `apply` prints for an unregistered runner. |
@@ -190,8 +190,8 @@ mask for the retired root.
 | `retire`: `group ... is left: this host also resolves accounts outside local files` | Accounts also come from a directory service (`nsswitch.conf`), so not every user of the gid can be listed. | Check that nothing uses the gid, then `groupdel <name>`. |
 | `retire`: `could not remove /etc/systemd/system/...` | The unit file could not be deleted, for example on a read-only `/etc`. | Fix the cause, then `retire` again. |
 | `retire`: `/home/... is still there without its account` | `userdel` removed the account but not its home. | Look at what is in it, then remove it by hand. Until then, `apply` refuses to create the account again. |
-| `retire`: `group ... exists without its account` | The account is already gone, so RunnerSlice can no longer prove the group was its own. This is found on a later run, after the group was not removed on the run that removed the account. | If nothing else uses it (`getent group <name>`, `awk -F: '$4 == <gid>' /etc/passwd`), remove it by hand: `groupdel <name>`. |
-| `retire` or `apply`: `refusing to remove ...` / `... exists and was not created by RunnerSlice` (runtime root) | The root has no marker, or the marker names another profile or is a symlink. RunnerSlice cannot prove the directory is this runner's, so it never takes it over or removes it. | See "A runtime root without its marker" below. |
+| `retire`: `group ... exists without its account` | The account is already gone, so Runner Slice can no longer prove the group was its own. This is found on a later run, after the group was not removed on the run that removed the account. | If nothing else uses it (`getent group <name>`, `awk -F: '$4 == <gid>' /etc/passwd`), remove it by hand: `groupdel <name>`. |
+| `retire` or `apply`: `refusing to remove ...` / `... exists and was not created by Runner Slice` (runtime root) | The root has no marker, or the marker names another profile or is a symlink. Runner Slice cannot prove the directory is this runner's, so it never takes it over or removes it. | See "A runtime root without its marker" below. |
 | `apply`: `group ... exists without an account of that name` or `/home/... exists without an account` | A leftover of an earlier install, or someone else's. | If it is a leftover and nothing uses it, remove it by hand (`groupdel`, `rm -rf`), then `apply`. |
 | `status`: `remote runner is not online` | GitHub does not see the runner. | Look at the service journal: `journalctl -u <service>`. |
 | After a reboot | Units are enabled and start with the host. | Run `check`. Then run `status`. |
@@ -199,8 +199,8 @@ mask for the retired root.
 ### A runtime root without its marker
 
 `/var/lib/<prefix>-<id>/.runner-slice-root` is root-owned and names its
-profile. Without it, RunnerSlice will not adopt or remove the directory.
-That holds even if RunnerSlice created it, for example when someone deleted
+profile. Without it, Runner Slice will not adopt or remove the directory.
+That holds even if Runner Slice created it, for example when someone deleted
 the marker or restored the directory from a backup without it. Nothing
 recreates the marker automatically. Writing a marker is a claim that the
 whole directory is this runner's, and it is a person's decision:

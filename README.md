@@ -2,7 +2,7 @@
 
 <img src="docs/assets/mark.png" alt="" width="96" height="96">
 
-# RunnerSlice
+# Runner Slice
 
 **A systemd-native manager for self-hosted GitHub Actions runners.**
 
@@ -17,7 +17,7 @@
 
 </div>
 
-RunnerSlice runs persistent, repository-scoped GitHub Actions runners on a
+Runner Slice runs persistent, repository-scoped GitHub Actions runners on a
 Linux host you already operate. Each runner has its own Unix account and
 runtime root, and they all share one resource-limited systemd slice. Changes
 are applied without interrupting a running job. A read-only check proves, on
@@ -37,8 +37,8 @@ web server.
 >   registration, jobs, pool, busy guard, the slice limits, reboot,
 >   deregistration, retirement and recovery from a retirement that failed
 >   part-way ([docs/acceptance/2026-10-arm64.md](docs/acceptance/2026-10-arm64.md)).
-> - **RunnerSlice's own drills ran there as GitHub Actions jobs**, on runners
->   RunnerSlice installed and managed.
+> - **Runner Slice's own drills ran there as GitHub Actions jobs**, on runners
+>   Runner Slice installed and managed.
 > - **Not verified:**
 >   - x86_64, and any systemd other than 255;
 >   - a runner's self-update;
@@ -61,7 +61,7 @@ on a server that also runs other things, you need answers to these:
 - Can I change any of this without killing a running job?
 - How do I know the running host still matches what I declared?
 
-RunnerSlice's answer:
+Runner Slice's answer:
 
 - One slice with declared CPU, memory and task limits for all runners
   together.
@@ -87,7 +87,7 @@ RunnerSlice's answer:
 **Not for:**
 
 - **Public repositories that run pull requests from strangers.** A persistent
-  self-hosted runner on a shared host is not safe for that, and RunnerSlice
+  self-hosted runner on a shared host is not safe for that, and Runner Slice
   does not change it. Use ephemeral runners: GitHub-hosted runners, Actions
   Runner Controller, or GARM with VMs.
 - **Isolation as strong as a VM.** Runners share the host's kernel and
@@ -102,9 +102,9 @@ The full security model is in [docs/threat-model.md](docs/threat-model.md).
 |---|---|---|---|
 | `actions/runner`'s `svc.sh` | none beyond the account you choose | no | yes, one unit each, no limits |
 | Actions Runner Controller, GARM | pods or VMs, ephemeral | not on a shared host | no: ephemeral by design |
-| **RunnerSlice** | a Unix account and systemd sandbox per runner | yes: one slice with declared limits, plus masks | yes |
+| **Runner Slice** | a Unix account and systemd sandbox per runner | yes: one slice with declared limits, plus masks | yes |
 
-Choose ephemeral runners when untrusted code runs. Choose RunnerSlice when
+Choose ephemeral runners when untrusted code runs. Choose Runner Slice when
 you trust the repositories, want to reuse a server you already operate, and
 need to bound and verify what CI can take from it.
 
@@ -179,7 +179,7 @@ what has been verified.
 
 ## Origin
 
-RunnerSlice was extracted from a runner fabric that runs six runners for five
+Runner Slice was extracted from a runner fabric that runs six runners for five
 repositories on a 4-core ARM64 cloud host, beside production services. The
 extraction kept that fabric's drills and changed its defaults; see the
 [field report](docs/field-report.md). That history explains the design. It is
@@ -194,5 +194,5 @@ in [SECURITY.md](SECURITY.md).
 
 [MIT](LICENSE)
 
-GitHub and GitHub Actions are trademarks of GitHub, Inc. RunnerSlice is not
+GitHub and GitHub Actions are trademarks of GitHub, Inc. Runner Slice is not
 affiliated with or endorsed by GitHub.

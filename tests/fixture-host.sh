@@ -118,7 +118,7 @@ shift
 exec "$@"
 EOF
 # tar is the real one. Right after it extracts, the mode of the directory it
-# extracted into is recorded: the window before RunnerSlice's own chmod.
+# extracted into is recorded: the window before Runner Slice's own chmod.
 cat > "$BIN/tar" <<'EOF'
 #!/usr/bin/env bash
 /usr/bin/tar "$@" || exit
@@ -133,7 +133,7 @@ chmod +x "$BIN"/*
 PAYLOAD="$T/payload"
 mkdir -p "$PAYLOAD/bin"
 printf '#!/bin/sh\nexit 0\n' > "$PAYLOAD/config.sh"
-# The runner binary only leaves a trace: nothing RunnerSlice runs as root may
+# The runner binary only leaves a trace: nothing Runner Slice runs as root may
 # execute it. Its version is data, in the dependency manifest beside it.
 # shellcheck disable=SC2016 # the fake runner expands this when it runs
 printf '#!/bin/sh\necho executed >> "$FAKE/listener-executed"\necho 2.338.0\n' > "$PAYLOAD/bin/Runner.Listener"
@@ -184,7 +184,7 @@ host_ensure_user() {
     # A person's account of that name: the real function refuses it (its
     # cases are in the host drill); what matters here is what apply does next.
     if [ -e "$H/fake/human-\$1" ]; then
-        fail "account \$1 exists and is not a RunnerSlice system account; refusing to adopt it"
+        fail "account \$1 exists and is not a Runner Slice system account; refusing to adopt it"
         return 1
     fi
     if [ -e "$H/fake/user-\$1" ]; then ok "fixture user \$1"; return 0; fi

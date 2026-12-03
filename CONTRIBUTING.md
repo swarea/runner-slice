@@ -96,8 +96,8 @@ drill case fails.
 ## CI and self-hosted runners
 
 The `check` workflow runs on GitHub-hosted runners only, with a read-only
-token. Code from a pull request never runs on a host RunnerSlice manages.
-Dogfood runs, where RunnerSlice's own runners test RunnerSlice, happen in a
+token. Code from a pull request never runs on a host Runner Slice manages.
+Dogfood runs, where Runner Slice's own runners test Runner Slice, happen in a
 separate private repository on commits the owner has approved. No
 self-hosted runner is registered to this repository, so a pull request here
 cannot reach one. See

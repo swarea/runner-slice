@@ -1,6 +1,6 @@
 # Architecture
 
-RunnerSlice is Bash and systemd, with a little Python. It has no daemon, no
+Runner Slice is Bash and systemd, with a little Python. It has no daemon, no
 database, no API and no state of its own. Everything it decides comes from
 two sources:
 
@@ -53,7 +53,7 @@ The diagram shows only what exists.
 
 - **Rendering, not templating by hand.** Every unit is rendered from the
   inventory. The installed file must equal the rendering byte for byte, and
-  each unit's first line marks it as RunnerSlice's. A drop-in is reported as
+  each unit's first line marks it as Runner Slice's. A drop-in is reported as
   drift, not merged.
 - **Peers are derived.** A runner's unit masks every other runner's runtime
   root, computed from the whole inventory. Adding a runner never means editing
@@ -78,7 +78,7 @@ The diagram shows only what exists.
    249 or later, cgroup v2 and its controllers, capacity against the limits,
    root-only configuration and tool, required commands.
 2. **Inventory validation**, for the whole fleet.
-3. **Ownership.** A unit of the same name that RunnerSlice did not write stops
+3. **Ownership.** A unit of the same name that Runner Slice did not write stops
    the profile.
 4. **Account.** A system account with no supplementary groups. A person's
    account of that name is refused.
@@ -96,7 +96,7 @@ The diagram shows only what exists.
 
 `apply` without a profile first refuses if:
 
-- an installed runner unit of RunnerSlice's is not in the inventory;
+- an installed runner unit of Runner Slice's is not in the inventory;
 - any registered runner is busy or unknown.
 
 Otherwise it runs each profile in turn, checking job state again before

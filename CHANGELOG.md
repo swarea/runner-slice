@@ -20,7 +20,7 @@ Nothing has run on x86_64.
   `check`, `status` and `version`.
 - **Apply:**
   - never restarts a runner whose job is running or whose state is unknown;
-  - never replaces units, nor adopts or removes accounts, that RunnerSlice
+  - never replaces units, nor adopts or removes accounts, that Runner Slice
     did not create;
   - completes an interrupted unpack;
   - refuses to start a runner registered as something its profile does not
@@ -40,7 +40,7 @@ Nothing has run on x86_64.
     a directory root has just created;
   - the registration token goes through the environment, not the command
     line;
-  - runtime roots, groups and homes that RunnerSlice did not create are
+  - runtime roots, groups and homes that Runner Slice did not create are
     neither adopted nor removed;
   - retirement removes nothing unless every precondition holds;
   - check fails when an access test cannot run;

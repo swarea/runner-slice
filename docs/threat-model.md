@@ -1,6 +1,6 @@
 # Threat model
 
-RunnerSlice runs persistent GitHub Actions runners for several repositories on
+Runner Slice runs persistent GitHub Actions runners for several repositories on
 one Linux host that also does other work. This document says:
 
 - what it protects;
@@ -21,7 +21,7 @@ host, these claims are unverified. The evidence levels are defined in
 | Party | Trust |
 |---|---|
 | The operator who writes the inventory and runs `apply` as root | Fully trusted. |
-| Each repository whose runner RunnerSlice installs, and everyone who can push to it or open a pull request whose workflow runs | Trusted to run code **as that runner's account**, and nothing more. |
+| Each repository whose runner Runner Slice installs, and everyone who can push to it or open a pull request whose workflow runs | Trusted to run code **as that runner's account**, and nothing more. |
 | GitHub | Trusted to deliver jobs only to the runners registered to a repository. |
 | Other users and services on the host | Not trusted by the runners, and not given anything by them. |
 
@@ -39,14 +39,14 @@ Actions Runner Controller, or GARM with a VM provider.
 |---|---|---|
 | Other runners' runtime roots | Each runner's unit masks every peer's `/var/lib/<prefix>-<id>`, derived from the whole inventory. Roots are `root:<account> 0750`. | Each peer root is resolved in the live mount table of the runner's own process. Owner and mode are checked. |
 | Other runners' homes, and every human home | `ProtectHome=tmpfs` with `BindPaths` of the runner's own home | The live mount table shows a tmpfs `/home` with only the runner's own real home bound beneath it. |
-| Registration credentials | Owned by each runner's account, mode 600; RunnerSlice never opens `.credentials`. | Owner and mode are checked. The registration's repository, name and work folder are compared with the profile. |
+| Registration credentials | Owned by each runner's account, mode 600; Runner Slice never opens `.credentials`. | Owner and mode are checked. The registration's repository, name and work folder are compared with the profile. |
 | Paths the operator declares (`common-mask`) | `InaccessiblePaths=` in every runner unit | The live mount table, including symlinked aliases and masked parent directories. |
 | Secrets the operator declares (`protected-path`) | Unix permissions, which the operator sets | Run as the runner account, `test -r` must fail. This covers a login shell too, outside the service. |
 | The Docker socket | Runner accounts hold no supplementary group. The socket is masked too. | Group membership is checked; run as the account, `test -w` on the socket must fail. |
 | Everything else on the host: CPU, memory and process count | One slice for all runners with declared `CPUQuota`, `MemoryMax`, optional `MemoryHigh`, and `TasksMax` | The installed slice is compared with the rendering. systemd's effective values are compared with the declaration. |
 | Declared network destinations (`slice-ip-deny`) | `IPAddressDeny=` on the slice. systemd merges it into every runner's own IP filter. | systemd's effective deny list includes each entry. No allow list exists on the runner, the slice or any slice above it. |
 | What root runs and reads | Preflight refuses a configuration or tool tree that root does not own exclusively: other owners, group- or world-writable entries, symlinks, writable parent directories. | This is checked before every apply and check. |
-| Units, accounts and directories RunnerSlice did not create | Units carry a first-line marker. Runtime roots carry a root-owned marker naming their profile. Accounts are adopted only if they are system accounts with the expected home. A group or home that predates its account is never adopted. | Apply stops before creating anything next to a foreign unit or directory. Retirement checks every precondition first, and removes nothing unless all hold. A group is removed only when it is the account's own, unused primary group, read before the account goes, and only when every account comes from local files. Nothing is removed while a filesystem is mounted in the runtime root. |
+| Units, accounts and directories Runner Slice did not create | Units carry a first-line marker. Runtime roots carry a root-owned marker naming their profile. Accounts are adopted only if they are system accounts with the expected home. A group or home that predates its account is never adopted. | Apply stops before creating anything next to a foreign unit or directory. Retirement checks every precondition first, and removes nothing unless all hold. A group is removed only when it is the account's own, unused primary group, read before the account goes, and only when every account comes from local files. Nothing is removed while a filesystem is mounted in the runtime root. |
 | Running jobs | No unit is replaced and no runner is restarted while a job is running or its state is unknown. | The job state is read from the service's cgroup, whose path comes from systemd, and from `/proc`. |
 
 Every runner unit also sets:
@@ -71,7 +71,7 @@ need namespaces opt into `userns` (decision 0002).
   declare their addresses.
 - **Cloud instance metadata.** Whether a job can read the instance's
   identity, credentials or user data depends on the provider and on what the
-  operator declares. RunnerSlice declares nothing by default.
+  operator declares. Runner Slice declares nothing by default.
   - OCI, AWS and GCP all serve metadata at `169.254.169.254`. AWS also serves
     it at `fd00:ec2::254` when IPv6 is on.
   - A `slice-ip-deny` entry closes one address. It does not cover a metadata
@@ -118,14 +118,14 @@ is printed. On any other host they are still assumptions.
 
 ## Handling of registration
 
-- Registration needs a token valid for one hour. RunnerSlice never asks for
+- Registration needs a token valid for one hour. Runner Slice never asks for
   it, stores it or prints it. It prints the command for a person to run.
   That command passes the token through the environment, never as an
   argument: sudo logs command lines, and `ps` shows them to every account.
   It is printed inside `( ... )`, so the token lives in a subshell and is gone
   when the subshell ends, even if `config.sh` fails or is interrupted. A `gh`
   that fails ends the subshell before `config.sh` runs.
-- RunnerSlice never runs what the runner account can write. The installed
+- Runner Slice never runs what the runner account can write. The installed
   version is read from the runner's dependency manifest as data. Files the
   runner writes (`.runner`, `bin/Runner.Listener.deps.json`) are reached by
   opening the runner directory, which sits in a root-owned runtime root, and
@@ -139,6 +139,6 @@ is printed. On any other host they are still assumptions.
   unpack (`tar --no-overwrite-dir` keeps the archive's own mode off it), and
   handed to the runner account only after.
 - `.runner` holds the runner's name, repository and work folder, and no
-  credential. RunnerSlice reads it to refuse a runner registered as something
+  credential. Runner Slice reads it to refuse a runner registered as something
   else.
 - `.credentials` and `.credentials_rsaparams` are never opened.

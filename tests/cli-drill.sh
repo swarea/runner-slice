@@ -25,7 +25,7 @@ trap 'rm -rf "$T"' EXIT
 echo '== the offline commands, for real =='
 
 out=$("$ROOT/bin/runner-slice" --config "$ROOT/examples/basic" validate 2>&1); rc=$?
-result 'validate accepts the example inventory' '0:RunnerSlice inventory: valid' "$rc:$(head -1 <<<"$out")"
+result 'validate accepts the example inventory' '0:Runner Slice inventory: valid' "$rc:$(head -1 <<<"$out")"
 "$ROOT/bin/runner-slice" --config "$ROOT/examples/basic" render web-2 > "$T/web-2.service"; rc=$?
 result 'render prints the unit the library renders' "0:yes" \
     "$rc:$(bash -c '. "$1/fabric/fabric-lib.sh"; fabric_render_service "$2" "$2/profiles/web-2.conf"' \
