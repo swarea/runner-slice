@@ -1,6 +1,6 @@
 # Product contract
 
-**RunnerSlice**: a systemd-native manager for self-hosted GitHub Actions runners.
+**Runner Slice**: a systemd-native manager for self-hosted GitHub Actions runners.
 The name and its spelling are recorded in decision 0003.
 
 This document is the single statement of what the project is, what it is not,
@@ -75,7 +75,7 @@ written from scratch unless the source could not be generalised.
 | Read-only runtime conformance | `fabric/fabric-check.sh` | SYNTHETICALLY TESTED |
 | Operational status from GitHub | `fabric/fabric-status.sh` | SYNTHETICALLY TESTED |
 | Optional deny list for the slice | `slice-ip-deny` in the policy | SYNTHETICALLY TESTED; provider-specific |
-| Refusing what RunnerSlice did not create: foreign units, human accounts, symlinked or non-root inventories | `fabric/fabric-apply.sh`, `fabric/host-lib.sh` | SYNTHETICALLY TESTED |
+| Refusing what Runner Slice did not create: foreign units, human accounts, symlinked or non-root inventories | `fabric/fabric-apply.sh`, `fabric/host-lib.sh` | SYNTHETICALLY TESTED |
 | Registration identity: the runner is registered as its profile says | `fabric/host-lib.sh` | SYNTHETICALLY TESTED |
 | One command: `runner-slice` | `bin/runner-slice` | SYNTHETICALLY TESTED |
 | Reproducible release archive with checksum | `scripts/release.sh` | SYNTHETICALLY TESTED |
@@ -156,7 +156,7 @@ passes with a warning that it is unverified.
 
 ## Security position
 
-RunnerSlice separates runners from each other and from declared host paths,
+Runner Slice separates runners from each other and from declared host paths,
 and bounds what they take together. It is not a boundary against malicious
 code: the kernel and the network stay shared, and access to the Docker socket
 is root on the host. The model, its mechanisms and its limits are in
@@ -167,12 +167,12 @@ is root on the host. The model, its mechanisms and its limits are in
 There are three paths, and they are never merged into one claim:
 
 1. **Public CI** on GitHub-hosted runners: static checks and every drill.
-2. **Dogfood:** RunnerSlice's own drills on runners it manages, on a
+2. **Dogfood:** Runner Slice's own drills on runners it manages, on a
    disposable VM, in a separate private repository.
 3. **Lifecycle acceptance** on that VM.
 
 The details are in [verification.md](verification.md). The README may say
-RunnerSlice is validated on runners it manages only after paths 2 and 3 have
+Runner Slice is validated on runners it manages only after paths 2 and 3 have
 run against one recorded commit.
 
 ## Release stages

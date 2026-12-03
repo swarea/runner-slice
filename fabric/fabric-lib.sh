@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Offline primitives for RunnerSlice: validation, mask derivation and unit
+# Offline primitives for Runner Slice: validation, mask derivation and unit
 # rendering for a declared inventory of GitHub Actions runners.
 #
 # Nothing in this file requires root, GitHub access, registration credentials
@@ -125,8 +125,9 @@ fabric_profiles() {
         LC_ALL=C sort
 }
 
-# The first line of every unit RunnerSlice writes. A unit file without it was
-# not written by RunnerSlice, and is never replaced or removed by it.
+# The first line of every unit Runner Slice writes. A unit file without it was
+# not written by Runner Slice, and is never replaced or removed by it.
+# Keep the original marker spelling: existing units depend on exact equality.
 FABRIC_UNIT_MARKER='# Managed by RunnerSlice. Changes here are replaced on the next apply.'
 
 # fabric_unit_is_ours FILE
@@ -980,7 +981,7 @@ fabric_render_slice() {
     printf '%s\n' "$FABRIC_UNIT_MARKER"
     cat <<'UNIT'
 [Unit]
-Description=GitHub Actions runners managed by RunnerSlice
+Description=GitHub Actions runners managed by Runner Slice
 
 [Slice]
 CPUAccounting=yes

@@ -344,10 +344,10 @@ result "a systemd older than the units need is refused" \
 # between passes, and says plainly that it is unverified.
 pf_reset; echo 252 > "$PF_STATE/systemd"
 result "a systemd the units accept but nobody verified passes, and says so" \
-    "0:systemd 252 is accepted but unverified; RunnerSlice has been verified on systemd 255 only" "$(pf --user)"
+    "0:systemd 252 is accepted but unverified; Runner Slice has been verified on systemd 255 only" "$(pf --user)"
 pf_reset; echo 257 > "$PF_STATE/systemd"
 result "so does a newer one" \
-    "0:systemd 257 is accepted but unverified; RunnerSlice has been verified on systemd 255 only" "$(pf --user)"
+    "0:systemd 257 is accepted but unverified; Runner Slice has been verified on systemd 255 only" "$(pf --user)"
 pf_reset
 result "the verified version passes without a warning" "0:" "$(pf --user)"
 pf_reset
@@ -396,13 +396,13 @@ sed -i 's/^slice-cpu-quota .*/slice-cpu-quota     100%/' "$PF/config/fabric.conf
 pf_reset
 
 : > "$PF/root/etc/systemd/system/actions.runner.example-org-old.lab-old-01.service"
-result "a runner installed outside RunnerSlice is not refused" "0:" "$(pf --user)"
+result "a runner installed outside Runner Slice is not refused" "0:" "$(pf --user)"
 result "it is reported as outside the slice" yes \
     "$(grep -q 'not limited by its slice: actions.runner.example-org-old.lab-old-01.service' "$T/pf.out" && echo yes || echo no)"
 pf_reset
 
 echo
-echo '== accounts RunnerSlice did not create =='
+echo '== accounts Runner Slice did not create =='
 
 # getent answers from a file; the commands that would change accounts only
 # log. The real host_ensure_user and host_remove_user decide.
@@ -451,28 +451,28 @@ acct() { # FUNCTION NAME   prints rc:first FAIL line
 ours() { HOST_ROOT="$ACC/root"; host_account_is_ours "$1" && echo yes || echo no; }
 
 account runner-app 998 /home/runner-app
-result "a system account with its own home is RunnerSlice's" yes "$(ours runner-app)"
+result "a system account with its own home is Runner Slice's" yes "$(ours runner-app)"
 result "it is kept as it is" "0:" "$(acct host_ensure_user runner-app)"
 
 account runner-app 1001 /home/runner-app
-result "an ordinary login account is not RunnerSlice's" no "$(ours runner-app)"
+result "an ordinary login account is not Runner Slice's" no "$(ours runner-app)"
 result "it is not adopted" \
-    "1:account runner-app exists and is not a RunnerSlice system account; refusing to adopt it" \
+    "1:account runner-app exists and is not a Runner Slice system account; refusing to adopt it" \
     "$(acct host_ensure_user runner-app)"
 result "and nothing was created for it" 0 "$(grep -c . "$FAKE_ACCOUNTS.log")"
 result "it is not removed either" \
-    "1:account runner-app is not a RunnerSlice system account; not removing it" \
+    "1:account runner-app is not a Runner Slice system account; not removing it" \
     "$(acct host_remove_user runner-app)"
 result "and nothing was deleted" 0 "$(grep -c . "$FAKE_ACCOUNTS.log")"
 
 account runner-app 998 /srv/runner-app
-result "a system account living elsewhere is not RunnerSlice's" no "$(ours runner-app)"
+result "a system account living elsewhere is not Runner Slice's" no "$(ours runner-app)"
 account runner-app 0 /home/runner-app
-result "root by another name is not RunnerSlice's" no "$(ours runner-app)"
+result "root by another name is not Runner Slice's" no "$(ours runner-app)"
 
 account runner-app 998 /home/runner-app
 acct host_remove_user runner-app >/dev/null
-result "RunnerSlice's own account is removed, with its home and its own group" \
+result "Runner Slice's own account is removed, with its home and its own group" \
     "userdel --remove runner-app" "$(paste -sd'|' "$FAKE_ACCOUNTS.log")"
 
 : > "$FAKE_ACCOUNTS.passwd"; : > "$FAKE_ACCOUNTS.group"; : > "$FAKE_ACCOUNTS.log"
@@ -537,7 +537,7 @@ account runner-app 998 /home/runner-app
 echo keep > "$FAKE_ACCOUNTS.userdel"
 printf 'passwd:         files sss\ngroup:          files sss\n' > "$ACC/root/etc/nsswitch.conf"
 result "with accounts from a directory service, the group is kept and reported" \
-    "0:group runner-app is left: this host also resolves accounts outside local files (nsswitch), so RunnerSlice cannot prove nothing else uses gid 998" \
+    "0:group runner-app is left: this host also resolves accounts outside local files (nsswitch), so Runner Slice cannot prove nothing else uses gid 998" \
     "$(acct host_remove_user runner-app)"
 result "and groupdel was not run" "userdel --remove runner-app" "$(paste -sd'|' "$FAKE_ACCOUNTS.log")"
 printf 'passwd:         files systemd\ngroup:          files systemd\n' > "$ACC/root/etc/nsswitch.conf"
@@ -574,7 +574,7 @@ rm -f "$FAKE_ACCOUNTS.getent-error"
 
 account runner-app 998 /home/runner-app; : > "$FAKE_ACCOUNTS.passwd"
 result "a group found without its account is reported, never removed" \
-    "0:group runner-app exists without its account; RunnerSlice can no longer tell whether it was this runner's" \
+    "0:group runner-app exists without its account; Runner Slice can no longer tell whether it was this runner's" \
     "$(acct host_remove_user runner-app)"
 result "and nothing was deleted" 0 "$(grep -c . "$FAKE_ACCOUNTS.log")"
 rm -f "$T/bin/getent" "$T/bin/groupadd" "$T/bin/useradd" "$T/bin/userdel" "$T/bin/groupdel"

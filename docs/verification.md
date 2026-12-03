@@ -2,7 +2,7 @@
 
 This document defines:
 
-- how RunnerSlice is verified;
+- how Runner Slice is verified;
 - what each kind of evidence can and cannot show;
 - what has been shown so far.
 
@@ -30,7 +30,7 @@ reported as SKIPPED or BLOCKED, never as passed.
 | Static | `tests/run.sh`, which CI runs | `shellcheck` on every script, including `bin/runner-slice`. |
 | Synthetic | `tests/*-drill.sh`, which CI runs | The real scripts, unmodified, against a fixture host. |
 | Integration | a disposable VM, by hand | Real systemd, cgroups, accounts, registration and GitHub jobs: the lifecycle acceptance below. |
-| Dogfood | a separate private repository, on that VM | RunnerSlice's own drills, run by runners RunnerSlice manages. |
+| Dogfood | a separate private repository, on that VM | Runner Slice's own drills, run by runners Runner Slice manages. |
 | Public CI | the `check` workflow, on GitHub-hosted `ubuntu-24.04` | `tests/run.sh` on every push to `main` and every pull request. It never runs on a self-hosted runner. |
 
 ### Static and synthetic
@@ -95,7 +95,7 @@ recorded commit. Each item is marked:
 | 3 | Profile validation | **PASS** |
 | 4 | Slice and service applied | **PASS** |
 | 5 | Real GitHub registration, with identity confirmed by apply | **PASS.** Two runners |
-| 6 | RunnerSlice's drills run as a job on its own runner | **PASS.** 436 cases, on each runner |
+| 6 | Runner Slice's drills run as a job on its own runner | **PASS.** 436 cases, on each runner |
 | 7 | Account, groups, masks and home namespace, as `check` and by hand | **PASS.** `check`, the live process, and boundary jobs |
 | 8 | Resource limits in effect: the cgroup files under load | **PASS.** Both runners busy, held to one CPU and MemoryHigh |
 | 9 | A second runner as a pool member, and jobs spread across it | **PASS.** Jobs observed on each; assignment is GitHub's |
@@ -104,7 +104,7 @@ recorded commit. Each item is marked:
 | 12 | Reboot: units start, `check` passes, limits and filters are present | **PASS.** Guest reboot; boundary jobs after it |
 | 13 | Failure and recovery: an interrupted unpack, a killed apply, a misregistration | **PASS** for the killed download and the killed unpack. A misregistration stays SYNTHETIC |
 | 14 | Deregistration | **PASS.** Found a rejected `--unattended`; fixed |
-| 15 | Retirement removes exactly what RunnerSlice created | **PASS** |
+| 15 | Retirement removes exactly what Runner Slice created | **PASS** |
 | 16 | Nothing left behind: units, accounts, directories, and runners on GitHub | **PASS.** Only the shared slice unit remains, by design |
 
 Unknown job state could not be produced safely on a healthy host as root, so
@@ -135,7 +135,7 @@ cases, 0 failed.
 
 Each run records:
 
-- the RunnerSlice commit and tree;
+- the Runner Slice commit and tree;
 - the VM image and kernel;
 - systemd's version;
 - each command's exit code;
@@ -147,7 +147,7 @@ Each run records:
   laptop: Lima with Apple's Virtualization framework, 2 vCPU, 3 GiB, NAT, no
   shared folders. It was used for every real-host result above. It was
   deleted on 2026-10-17, after its results were recorded.
-- **x86_64:** none. No x86_64 host has run RunnerSlice, and none is planned.
+- **x86_64:** none. No x86_64 host has run Runner Slice, and none is planned.
 
 ### Dogfood
 
@@ -155,10 +155,10 @@ The integration VM's runners were registered to a separate private
 repository, `swarea/runner-slice-dogfood`, never to this one. They were
 retired when the acceptance ended.
 
-- **Its workflow** checks out an owner-approved commit of RunnerSlice by SHA,
+- **Its workflow** checks out an owner-approved commit of Runner Slice by SHA,
   and runs `tests/run.sh` on the VM's runners.
 - **Each run records** the commit, the tree, and the runner that ran it.
-- **These results never appear as checks on RunnerSlice pull requests.** A
+- **These results never appear as checks on Runner Slice pull requests.** A
   non-sensitive summary is in the acceptance record.
 
 Both were recorded on the ARM64 VM. The dogfood runners were retired when the

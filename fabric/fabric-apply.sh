@@ -119,7 +119,7 @@ fabric_orphan_units() {
 }
 
 # The runtime root carries a root-owned marker naming its profile, written
-# when RunnerSlice creates the root. A directory of that name without it
+# when Runner Slice creates the root. A directory of that name without it
 # belongs to something else -- /var/lib/docker, say, under name-prefix docker
 # -- and is neither adopted nor removed.
 install_root_is_ours() {
@@ -331,11 +331,11 @@ if [ "$MODE" = retire ]; then
         # stops half-way must not have taken some things and left others.
         removable=1
         if [ -e "$UNIT_DIR/$SERVICE" ] && ! fabric_unit_is_ours "$UNIT_DIR/$SERVICE"; then
-            fail "refusing to remove $UNIT_DIR/$SERVICE: it was not written by RunnerSlice"
+            fail "refusing to remove $UNIT_DIR/$SERVICE: it was not written by Runner Slice"
             removable=0
         fi
         # Validation already proved the root is /var/lib/<prefix>[-<id>] and
-        # unique in the fleet; the marker proves RunnerSlice created it.
+        # unique in the fleet; the marker proves Runner Slice created it.
         root_ok=1
         case "$INSTALL_ROOT" in /var/lib/"$NAME_PREFIX"|/var/lib/"$NAME_PREFIX"-?*) ;; *) root_ok=0 ;; esac
         while IFS= read -r peer; do
@@ -346,11 +346,11 @@ if [ "$MODE" = retire ]; then
             root_ok=0
         fi
         if [ "$root_ok" -ne 1 ]; then
-            fail "refusing to remove $INSTALL_ROOT: it is not a runtime root RunnerSlice created for this runner"
+            fail "refusing to remove $INSTALL_ROOT: it is not a runtime root Runner Slice created for this runner"
             removable=0
         fi
         if getent passwd "$RUNNER_USER" >/dev/null && ! host_account_is_ours "$RUNNER_USER"; then
-            fail "account $RUNNER_USER is not a RunnerSlice system account; not removing it"
+            fail "account $RUNNER_USER is not a Runner Slice system account; not removing it"
             removable=0
         fi
         # A job's leftover process (KillMode=process lets one outlive the
@@ -396,7 +396,7 @@ if [ "$MODE" = retire ]; then
             host_report_apply
         fi
         # The marker is removed last: a removal that stops part-way must leave
-        # the proof that the rest is RunnerSlice's, or no retry could finish.
+        # the proof that the rest is Runner Slice's, or no retry could finish.
         # If the final rmdir fails, the marker is written back for the same
         # reason. --preserve-root=all also refuses any child that is a mount
         # point, should one appear after the check above.
@@ -443,20 +443,20 @@ fi
 # ---------------------------------------------------------------------------
 step "ownership"
 # ---------------------------------------------------------------------------
-# A unit of the same name that RunnerSlice did not write is someone else's
+# A unit of the same name that Runner Slice did not write is someone else's
 # service. Nothing for this profile is created next to it.
 for unit in "$SLICE" "$SERVICE"; do
     if [ -e "$UNIT_DIR/$unit" ] && ! fabric_unit_is_ours "$UNIT_DIR/$unit"; then
-        fail "$UNIT_DIR/$unit exists and was not written by RunnerSlice; rename the profile or remove it by hand"
+        fail "$UNIT_DIR/$unit exists and was not written by Runner Slice; rename the profile or remove it by hand"
     else
-        ok "$unit is RunnerSlice's or absent"
+        ok "$unit is Runner Slice's or absent"
     fi
 done
-# Likewise a runtime root RunnerSlice did not create.
+# Likewise a runtime root Runner Slice did not create.
 if [ -e "$FS_INSTALL_ROOT" ] && ! install_root_is_ours; then
-    fail "$INSTALL_ROOT exists and was not created by RunnerSlice for $PROFILE_ID; refusing to adopt it"
+    fail "$INSTALL_ROOT exists and was not created by Runner Slice for $PROFILE_ID; refusing to adopt it"
 else
-    ok "$INSTALL_ROOT is RunnerSlice's or absent"
+    ok "$INSTALL_ROOT is Runner Slice's or absent"
 fi
 [ "$check_failed" -eq 0 ] || host_report_apply
 

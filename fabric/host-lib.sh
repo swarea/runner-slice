@@ -159,7 +159,7 @@ host_preflight() {
         ok "systemd $systemd_version"
         case " $FABRIC_VERIFIED_SYSTEMD " in
             *" $systemd_version "*) ;;
-            *) warn "systemd $systemd_version is accepted but unverified; RunnerSlice has been verified on systemd $FABRIC_VERIFIED_SYSTEMD only" ;;
+            *) warn "systemd $systemd_version is accepted but unverified; Runner Slice has been verified on systemd $FABRIC_VERIFIED_SYSTEMD only" ;;
         esac
     else
         warn "systemd '${systemd_version:-unknown}' is older than $FABRIC_MIN_SYSTEMD or unreadable"
@@ -218,10 +218,10 @@ host_preflight() {
     fi
 
     # Runners installed by GitHub's own svc.sh run outside the slice. They
-    # are not RunnerSlice's to change, but the operator should know.
+    # are not Runner Slice's to change, but the operator should know.
     local foreign
     foreign=$(find "$UNIT_DIR" -maxdepth 1 -name 'actions.runner.*.service' -printf '%f ' 2>/dev/null)
-    [ -z "$foreign" ] || note "runners outside RunnerSlice, not limited by its slice: $foreign"
+    [ -z "$foreign" ] || note "runners outside Runner Slice, not limited by its slice: $foreign"
 
     expected_host=$(fabric_value "$config/fabric.conf" host-name)
     host=$(uname -n)
@@ -314,7 +314,7 @@ host_uid_min() {
 
 # host_account_is_ours NAME
 #
-# Whether an existing account has the shape RunnerSlice creates: a system
+# Whether an existing account has the shape Runner Slice creates: a system
 # account whose home is /home/NAME. An ordinary login account of the same name
 # belongs to a person, and is never adopted, chowned to or removed.
 host_account_is_ours() {
@@ -335,12 +335,12 @@ host_account_is_ours() {
 #
 # uid and gid are deliberately not pinned. They are allocation, not
 # configuration; every path here is owned by name. Returns 1, having changed
-# nothing, when an account of that name exists and is not one RunnerSlice
+# nothing, when an account of that name exists and is not one Runner Slice
 # would have created.
 host_ensure_user() {
     local name=$1 groups
     if getent passwd "$name" >/dev/null && ! host_account_is_ours "$name"; then
-        fail "account $name exists and is not a RunnerSlice system account; refusing to adopt it"
+        fail "account $name exists and is not a Runner Slice system account; refusing to adopt it"
         return 1
     fi
     if ! getent passwd "$name" >/dev/null; then
@@ -404,7 +404,7 @@ host_remove_user() {
     fi
     if [ "$lrc" -eq 0 ]; then
         if ! host_account_is_ours "$name"; then
-            fail "account $name is not a RunnerSlice system account; not removing it"
+            fail "account $name is not a Runner Slice system account; not removing it"
             return 1
         fi
         gid=$(cut -d: -f4 <<<"$entry")
@@ -428,7 +428,7 @@ host_remove_user() {
 
     group=$(getent group "$name") || return 0
     if [ -n "$gid" ] && ! host_accounts_are_local; then
-        fail "group $name is left: this host also resolves accounts outside local files (nsswitch), so RunnerSlice cannot prove nothing else uses gid $gid"
+        fail "group $name is left: this host also resolves accounts outside local files (nsswitch), so Runner Slice cannot prove nothing else uses gid $gid"
         note "  if nothing uses it, remove it by hand: groupdel $name"
     elif [ -n "$gid" ] && host_group_is_own_private "$group" "$gid"; then
         change "remove group $name (gid $gid): the account's own group, which userdel left"
@@ -439,7 +439,7 @@ host_remove_user() {
     elif [ -n "$gid" ]; then
         note "group $name is left: it is not $name's own unused group (another account uses it, or it has members)"
     else
-        fail "group $name exists without its account; RunnerSlice can no longer tell whether it was this runner's"
+        fail "group $name exists without its account; Runner Slice can no longer tell whether it was this runner's"
         note "  if it is the leftover of this runner and nothing else uses it: groupdel $name"
     fi
     return 0
@@ -481,7 +481,7 @@ host_accounts_are_local() {
 # Mount points at or below PATH, from this process's mount table. Prints them
 # and returns 1 when there is any, returns 0 when there is none, and returns 2
 # when the table cannot be read. A runtime root with anything mounted in it
-# is never removed: the data on that filesystem is not RunnerSlice's.
+# is never removed: the data on that filesystem is not Runner Slice's.
 host_mounts_under() {
     local root table="$PROC_ROOT/self/mountinfo" mp found="" lines=0
     # The table lists canonical paths; a root reached through a symlink

@@ -1,10 +1,10 @@
-# Field report: the fabric RunnerSlice came from
+# Field report: the fabric Runner Slice came from
 
-RunnerSlice was extracted from a runner fabric that has run on one production
+Runner Slice was extracted from a runner fabric that has run on one production
 host since September 2026. This report records what that host taught. It
-explains why RunnerSlice is built as it is, and where the design was wrong.
+explains why Runner Slice is built as it is, and where the design was wrong.
 
-**None of it is evidence for RunnerSlice's own code.** The extraction changed
+**None of it is evidence for Runner Slice's own code.** The extraction changed
 names, defaults and several behaviours, so every evidence level in
 [verification.md](verification.md) starts again for this code.
 
@@ -26,7 +26,7 @@ repository names, network details and account identifiers are left out.
   repositories. One repository had a two-runner pool from 2026-10-10.
 - **The shared slice:** `CPUQuota=250%`, `MemoryHigh=6G`, `MemoryMax=8G`,
   `TasksMax=2048`, `CPUWeight=70`. These were sized for that host and that
-  workload, and **are not RunnerSlice defaults**. RunnerSlice has no defaults
+  workload, and **are not Runner Slice defaults**. Runner Slice has no defaults
   for them.
 
 ## What the load looked like
@@ -56,7 +56,7 @@ repository names, network details and account identifiers are left out.
   long as alone.
   - One sample is not a performance result, and no longer comparison is
     recorded here. Nothing more is claimed.
-  - This experience is why pools exist in RunnerSlice.
+  - This experience is why pools exist in Runner Slice.
 - **What did not fit.** The mobile-app repository's Android build needed
   x86_64-only tools under emulation: 18 to 26 times slower per core on
   ARM64, measured on single tools (167 s against 9 s, 52 s against 2 s). Its build also asked for an 8 GiB heap, the whole
@@ -72,12 +72,12 @@ repository names, network details and account identifiers are left out.
   visible. The connection is refused because the runner account holds no
   supplementary group.
   - Relaxing the group rule while trusting the mask would open the socket.
-  - RunnerSlice therefore checks group membership and tests write access as
+  - Runner Slice therefore checks group membership and tests write access as
     the account, as well as the mask.
 - **Namespaces were unrestricted.** To avoid tightening anything during
   migration, the source's "baseline" sandbox set no `RestrictNamespaces=`. A
   review on 2026-10-15 found every unit unrestricted.
-  - RunnerSlice's baseline restricts namespaces, and opening them is an
+  - Runner Slice's baseline restricts namespaces, and opening them is an
     explicit per-profile choice (decision 0002).
 - **Instance metadata was reachable from every job.** Until 2026-10-15, a job
   could read the instance's metadata endpoint at `169.254.169.254`. The
@@ -112,7 +112,7 @@ repository names, network details and account identifiers are left out.
   real path when its fixture path was unset saw an empty directory on a
   workstation, and the live runner units in CI.
   - It passed locally and failed in CI.
-  - RunnerSlice's library roots are fixed in the file. A drill changes them
+  - Runner Slice's library roots are fixed in the file. A drill changes them
     only in its own temporary copy, never through the environment.
 - **A race in `printf | grep -q`.** Under `pipefail`, a shell builtin feeding
   `grep -q` failed about once in 400 runs when `grep` exited early. Job-state
@@ -124,11 +124,11 @@ repository names, network details and account identifiers are left out.
     the next run;
   - an unreadable job state allowed a restart on the single-runner path.
 
-  All three are fixed and covered by drills in RunnerSlice. The source repository
+  All three are fixed and covered by drills in Runner Slice. The source repository
   keeps its own record of them.
 - **Green is not proof.** A run's colour does not say which tree it tested or
   how skipped jobs counted. The same organisation built a separate verdict
-  tool for that (decision 0004). RunnerSlice's records name the commit and tree
+  tool for that (decision 0004). Runner Slice's records name the commit and tree
   instead.
 
 ## Why not an existing tool

@@ -1,6 +1,6 @@
 # 0003: The project is named RunnerSlice
 
-Status: accepted (owner decision, 2026-10-15), amended the same day
+Status: accepted (owner decision, 2026-10-15), amended the same day and on 2026-12-03
 
 ## Context
 
@@ -82,3 +82,14 @@ documentation recommends a single-word name such as `ci.slice` or
 `runners.slice`. Nested names keep working: the check finds every ancestor
 and refuses an allow list on any of them. But they are a deliberate choice,
 not the default.
+
+## Amendment (2026-12-03): Runner Slice as the display name
+
+The product name in prose, headings, user-visible messages and unit
+descriptions is now **Runner Slice**. The repository, CLI command, archive,
+configuration paths, and declared systemd slice names are unchanged.
+
+The first-line unit ownership marker retains its original spelling
+(`# Managed by RunnerSlice. Changes here are replaced on the next apply.`).
+It is a machine-checked compatibility marker, not a display name. Changing it
+would make existing managed units appear foreign.

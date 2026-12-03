@@ -177,7 +177,7 @@ expect_out 'it is reported, not re-unpacked' 'is registered but its release is i
 expect_lines 'nothing was downloaded' "$H/fake/curl.log" "$curl_before"
 refutes 'the runner binary was never executed by apply' [ -e "$H/fake/listener-executed" ]
 
-# A runtime root RunnerSlice did not create is someone else's directory.
+# A runtime root Runner Slice did not create is someone else's directory.
 new_host foreignroot
 only app
 mkdir -p "$H/root/var/lib/ci-app"
@@ -185,7 +185,7 @@ mkdir -p "$H/root/var/lib/ci-app"
 before=$(snapshot)
 apply --profile app
 expect_rc 'an existing runtime root without the marker stops the profile' 1
-expect_out 'it is named' '/var/lib/ci-app exists and was not created by RunnerSlice'
+expect_out 'it is named' '/var/lib/ci-app exists and was not created by Runner Slice'
 expect_same 'nothing was created, chowned or downloaded' "$before"
 
 # ---------------------------------------------------------------------------
@@ -208,7 +208,7 @@ holds 'the seed marker records the release' grep -q '^2.338.0 ' "$H/root/var/lib
 
 # ---------------------------------------------------------------------------
 echo
-echo '== one runner: what RunnerSlice did not write is not taken over =='
+echo '== one runner: what Runner Slice did not write is not taken over =='
 # ---------------------------------------------------------------------------
 new_host foreign
 only app
@@ -217,7 +217,7 @@ printf '[Unit]\nDescription=somebody else\n' > "$H/$UNITS/ci-app-runner.service"
 before=$(snapshot)
 apply --profile app
 expect_rc 'a foreign unit of the same name stops the profile' 1
-expect_out 'it is named' 'ci-app-runner.service exists and was not written by RunnerSlice'
+expect_out 'it is named' 'ci-app-runner.service exists and was not written by Runner Slice'
 expect_same 'nothing was created beside it' "$before"
 rm -f "$H/$UNITS/ci-app-runner.service"
 
@@ -240,7 +240,7 @@ only app
 before=$(snapshot)
 apply --profile app
 expect_rc "a person's account of the runner's name stops the profile" 1
-expect_out 'it is named' 'account runner-app exists and is not a RunnerSlice system account'
+expect_out 'it is named' 'account runner-app exists and is not a Runner Slice system account'
 expect_same 'nothing was created, downloaded or installed for it' "$before"
 
 # Root's temporary files never go where an inherited TMPDIR points.
@@ -345,7 +345,7 @@ expect_out 'the refusal names it' 'not in this inventory: ci-old-runner.service'
 expect_same 'the refused fleet changed nothing' "$before"
 rm -f "$H/$UNITS/ci-old-runner.service"
 
-# A unit outside the declared prefix, or one RunnerSlice did not write,
+# A unit outside the declared prefix, or one Runner Slice did not write,
 # is not this tool's to judge.
 : > "$H/$UNITS/cinder-runner.service"
 apply --all
@@ -421,7 +421,7 @@ expect_rc 'the remaining inventory converges' 0
 refutes "the remaining units no longer mask the retired root" grep -q 'InaccessiblePaths=/var/lib/ci-app$' "$H/$UNITS/ci-docs-runner.service"
 
 # Every runner retired: what is left is exactly the slice unit, which goes
-# when RunnerSlice itself is removed, and the inventory. No runner unit,
+# when Runner Slice itself is removed, and the inventory. No runner unit,
 # runtime root, account, enabled service or running process remains.
 for id in docs web; do
     apply --retire "$id"
@@ -521,11 +521,11 @@ for id in docs web; do
         mkdir -p "$H/root/var/lib/ci-docs/runner"
         echo docs > "$H/root/var/lib/ci-docs/.runner-slice-root"
         cp "$T/docs.unit" "$H/$UNITS/ci-docs-runner.service"
-        # A unit someone else put in place of RunnerSlice's is not removed.
+        # A unit someone else put in place of Runner Slice's is not removed.
         cp "$H/$UNITS/ci-docs-runner.service" "$T/docs.saved"
         printf '[Unit]\nDescription=replaced by hand\n' > "$H/$UNITS/ci-docs-runner.service"
         apply --retire docs
-        expect_rc 'retirement refuses a unit RunnerSlice did not write' 1
+        expect_rc 'retirement refuses a unit Runner Slice did not write' 1
         holds 'and leaves that unit in place' grep -q 'replaced by hand' "$H/$UNITS/ci-docs-runner.service"
         holds 'and removes nothing else either' [ -d "$H/root/var/lib/ci-docs" ]
         holds 'not even the account' [ -e "$H/fake/user-runner-docs" ]
@@ -541,7 +541,7 @@ if [ "$leftover" = "./etc/systemd/system/ci.slice" ]; then
 else
     fail "files remain after the last runner: $leftover"
 fi
-holds 'and it is the one RunnerSlice wrote' is_rendered "$H/$UNITS/ci.slice" slice
+holds 'and it is the one Runner Slice wrote' is_rendered "$H/$UNITS/ci.slice" slice
 expect_lines 'no runtime root remains' <(find "$H/root/var/lib" -mindepth 1 -maxdepth 1 -type d) 0
 refutes 'no runner account remains' compgen -G "$H/fake/user-*"
 expect_lines 'no service is enabled' "$H/fake/enabled" 0
@@ -576,7 +576,7 @@ for marker in none other link; do
     before=$(snapshot)
     apply --retire app
     expect_rc "a root whose marker is $marker is not removed" 1
-    expect_out 'and it is named' 'refusing to remove /var/lib/ci-app: it is not a runtime root RunnerSlice created for this runner'
+    expect_out 'and it is named' 'refusing to remove /var/lib/ci-app: it is not a runtime root Runner Slice created for this runner'
     expect_same 'and nothing else is removed either' "$before"
     holds 'not even the account' [ -e "$H/fake/user-runner-app" ]
 done
